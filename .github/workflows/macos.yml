@@ -1,6 +1,12 @@
 name: QEdsac for Apple silicon
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Apple silicon build host and minimum system version
+        type: choice
+        options: [macos-15, macos-26]
+        default: macos-15
   push:
     branches: [main]
     paths:
@@ -13,8 +19,8 @@ permissions:
   contents: read
 jobs:
   package:
-    name: Build and test on macOS 26
-    runs-on: macos-26
+    name: Build and test on Apple silicon
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 25
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
