@@ -1,0 +1,16 @@
+QEdsac 1.0 is copyright Martin Campbell-Kelly and Lee Wittenberg, 2023.
+See LICENSE for its terms. The packaging is separate from the simulator.
+The simulator sources and original tapes are unchanged.
+
+This application uses the dynamically linked Qt 5 libraries under the GNU
+Lesser General Public License, version 3. Qt is copyright The Qt Company Ltd
+and other contributors. See LICENSE.LGPL3 and LICENSE.GPL3. You may replace
+these libraries with compatible versions and reverse engineer the application
+for debugging changes to the libraries. You can also rebuild with another
+Qt 5 installation. After replacing frameworks, re-sign the bundle locally.
+
+The bundled Homebrew formulae identify versions, patches and corresponding
+source downloads. Qt source archives are available from
+https://download.qt.io/archive/qt/5.15/
+The other libraries retain their respective licences and copyright notices.
+Build scripts and instructions are at https://github.com/GWB2025/qedsac

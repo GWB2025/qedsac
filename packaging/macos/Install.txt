@@ -1,0 +1,22 @@
+QEdsac 1.0  |  Apple silicon  |  macOS 26
+
+Drag QEdsac to Applications. Eject this disk and open QEdsac from Applications.
+No separate Qt or Homebrew installation is needed.
+
+This personal build uses a local ad hoc signature. Apple has not notarised it.
+If macOS asks for approval, check that you trust the source and the SHA-256
+matches the release. Try opening the app once, then go to System Settings >
+Privacy & Security > Open Anyway for QEdsac. Leave system protection enabled.
+
+Run your first tape
+1. Choose File > Open, then Demonstration Programs > Hello.txt.
+2. Select Initial Orders 2. Press Start and wait for the machine to stop.
+3. Press Reset. The teleprinter should print HI.
+
+For Squares.txt, use Initial Orders 1. Use File > Save As to keep your own
+copies in Documents/EDSAC/Tapes. The originals in the app are read-only.
+The Help menu opens the bundled manuals.
+
+The simulator by Martin Campbell-Kelly and Lee Wittenberg is supplied
+unmodified for non-commercial use. See the Licences folder for terms.
+Source and build instructions at https://github.com/GWB2025/qedsac
