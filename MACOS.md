@@ -26,7 +26,7 @@ To uninstall, quit and move QEdsac from Applications to the Bin. This leaves you
 
 ## Rebuilding
 
-The standard [Actions workflow](https://github.com/GWB2025/qedsac/actions/workflows/macos.yml) builds when relevant files change on main. Choose **Run workflow** on that page to pick macOS 15 or 26. Push builds use macOS 26. A successful run attaches a ZIP containing the DMG and its checksum.
+The standard [Actions workflow](https://github.com/GWB2025/qedsac/actions/workflows/macos.yml) builds when relevant files change on main. Choose **Run workflow** on that page to pick macOS 15 or 26. Push builds use GitHub’s current Apple silicon image. The run summary shows the exact operating system version and the disk image checksum. A successful run attaches a ZIP containing the DMG and its checksum.
 
 For a local build, use an arm64 shell on macOS 15 or 26 with Xcode command line tools, Homebrew, CMake and Python 3.10 or later. From a checkout of this fork run the following commands.
 
