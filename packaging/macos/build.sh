@@ -32,7 +32,7 @@ ditto "$work/build/QEdsac.app" "$app"
 mkdir -p "$res/Licences"
 cp macos/QEdsac.app/Contents/Resources/MacEdsac.icns "$res/"
 cp -R src/data/'Edsac Tapes' src/doc "$res/"
-chmod -R a-w "$res/Edsac Tapes" "$res/doc"
+find "$res/Edsac Tapes" "$res/doc" -type f -exec chmod a-w {} +
 cp LICENSE AUTHORS.md ACKNOWLEDGMENTS "$pkg"/ThirdParty.txt "$res/Licences/"
 for lic in LGPL3 GPL3; do
     curl -fsSL --retry 3 "https://raw.githubusercontent.com/qt/qtbase/5.15/LICENSE.$lic" \
@@ -49,33 +49,17 @@ done
 plutil -insert NSHighResolutionCapable -bool YES "$app/Contents/Info.plist"
 plutil -insert LSMinimumSystemVersion -string 26.0 "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
+# Temporarily add the test executable so both entry points use the exact
+# same copies of the libraries and data. Only the simulator goes on the disk.
+cp "$work/build/HelloTest.app/Contents/MacOS/HelloTest" "$app/Contents/MacOS/"
 python3 "$pkg/deploy.py" "$app" "$qt" "$(brew --prefix)"
-# Exercise the alternate entry point in a copy with the same linked libraries.
-testapp="$work/Relocation #1/HelloTest.app"
-mkdir -p "$(dirname "$testapp")"
-ditto "$work/build/HelloTest.app" "$testapp"
-for subdir in Frameworks PlugIns Resources; do
-    ditto "$app/Contents/$subdir" "$testapp/Contents/$subdir"
-done
-python3 - "$testapp" "$pkg" "$qt" "$(brew --prefix)" <<'PY'
+python3 - "$app/Contents/MacOS/HelloTest" <<'PY'
+import subprocess
 import sys
-from pathlib import Path
-from subprocess import run
 
-app, pkg, qt, brew = map(Path, sys.argv[1:])
-sys.path.insert(0, str(pkg))
-from deploy import Bundler
-
-exe = app / "Contents/MacOS/HelloTest"
-bundler = Bundler(app, qt, brew)
-for item in bundler.frameworks.glob("*.framework"):
-    lib = (item / item.stem).resolve()
-    relative = lib.relative_to(bundler.frameworks.resolve())
-    bundler.copied[bundler.frameworks / relative] = (qt / "lib" / relative).resolve()
-bundler.relocate(exe, exe)
-run(["codesign", "--force", "--sign", "-", app], check=True)
-run([exe], cwd="/", check=True, timeout=45)
+subprocess.run([sys.argv[1]], cwd="/", check=True, timeout=45)
 PY
+rm "$app/Contents/MacOS/HelloTest"
 codesign --force --sign - "$app"
 ln -s /Applications "$stage/Applications"
 ln -s QEdsac.app/Contents/Resources/Licences "$stage/Licences"

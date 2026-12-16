@@ -118,8 +118,8 @@ class Bundler:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest)
             self.relocate(dest, src)
-        exe = self.contents / "MacOS/QEdsac"
-        self.relocate(exe, exe)
+        for exe in (self.contents / "MacOS").iterdir():
+            self.relocate(exe, exe)
         (self.contents / "Resources/qt.conf").write_text(
             "[Paths]\nPlugins = PlugIns\n", encoding="utf-8")
         for item in self.frameworks.glob("*.framework"):
