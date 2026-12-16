@@ -46,7 +46,7 @@ done
 da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768  LICENSE.LGPL3
 SUMS
 )
-for formula in qt@5 freetype libpng jpeg-turbo; do
+for formula in qt@5 freetype libpng glib gettext pcre2 zstd brotli md4c; do
     prefix="$(brew --prefix "$formula")"
     folder="$res/Licences/$formula"
     mkdir -p "$folder"

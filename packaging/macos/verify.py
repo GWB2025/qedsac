@@ -31,14 +31,16 @@ class BundleCheck:
                     *[item / item.stem for item in libraries.glob("*.framework")],
                     *(self.contents / "PlugIns").rglob("*.dylib")]
         for binary in binaries:
-            subprocess.run(["lipo", "-verify_arch", "arm64", binary], check=True)
+            subprocess.run(["lipo", binary, "-verify_arch", "arm64"], check=True)
             for name in links(binary):
                 if Dependency(name).system:
                     continue
-                if not name.startswith("@executable_path/../Frameworks/"):
+                if not name.startswith(("@executable_path/../Frameworks/",
+                                        "@executable_path/../PlugIns/")):
                     raise ValueError(f"Unresolved link in {binary}: {name}")
                 library = self.binary.parent / name.split("/", 1)[1]
-                if not library.is_file():
+                if not library.is_file() or not library.resolve().is_relative_to(
+                        self.contents.resolve()):
                     raise FileNotFoundError(library)
         print(f"Verified {len(binaries)} arm64 binaries and all library links.")
 
@@ -52,13 +54,16 @@ class BundleCheck:
                 log = app.communicate(timeout=5)[1]
                 raise RuntimeError(f"App exited at launch: {app.returncode}\n{log}")
             except subprocess.TimeoutExpired:
+                mapped = subprocess.run(
+                    ["/usr/sbin/lsof", "-Fn", "-p", str(app.pid)],
+                    capture_output=True, text=True, timeout=10, check=False)
                 app.terminate()
                 log = app.communicate(timeout=10)[1]
         for line in log.splitlines():
             if line.startswith("dyld[") and ("/opt/homebrew/" in line
                                              or "/usr/local/" in line):
                 raise ValueError("External library loaded: " + line)
-        if "/platforms/libqcocoa.dylib" not in log:
+        if "/PlugIns/platforms/libqcocoa.dylib" not in log + mapped.stdout:
             raise RuntimeError(f"Could not confirm Cocoa start-up.\n{log[-1600:]}")
         print("QEdsac launched with bundled Cocoa plug-in and no Homebrew libraries.")
 

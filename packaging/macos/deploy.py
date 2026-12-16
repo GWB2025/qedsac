@@ -14,6 +14,13 @@ def read_links(output: str) -> list[str]:
             for line in output.splitlines() if line.startswith("\t")]
 
 
+def plugin_identity(group: str, items: list[str]) -> str:
+    # Qt plug-ins may be dylibs with an LC_ID_DYLIB or plain Mach-O bundles.
+    if items and Path(items[0]).name == Path(group).name:
+        return "@executable_path/../PlugIns/" + group
+    return ""
+
+
 def links(path: Path) -> list[str]:
     output = subprocess.check_output(["otool", "-arch", "arm64", "-L", path],
                                      text=True)
@@ -117,7 +124,7 @@ class Bundler:
                 raise FileNotFoundError(f"{src} absent, found {available}")
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest)
-            self.relocate(dest, src)
+            self.relocate(dest, src, plugin_identity(group, links(src)))
         for exe in (self.contents / "MacOS").iterdir():
             self.relocate(exe, exe)
         (self.contents / "Resources/qt.conf").write_text(

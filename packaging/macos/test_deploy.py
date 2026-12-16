@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-from deploy import Dependency, read_links
+from deploy import Dependency, read_links, plugin_identity
 
 
 class LinkTests(unittest.TestCase):
@@ -31,6 +31,12 @@ class LinkTests(unittest.TestCase):
             self.assertEqual(dependency.relative, Path(suffix))
             self.assertEqual(dependency.install_name,
                              "@executable_path/../Frameworks/" + suffix)
+
+    def test_plugin_id_is_not_a_dependency(self):
+        group = "platforms/libqcocoa.dylib"
+        self.assertEqual(plugin_identity(group, ["/opt/qt/plugins/" + group]),
+                         "@executable_path/../PlugIns/" + group)
+        self.assertEqual(plugin_identity(group, ["/opt/qt/lib/QtCore"]), "")
 
     def test_plain_dylib(self):
         lib = Dependency("/opt/homebrew/opt/libpng/lib/libpng16.16.dylib")
